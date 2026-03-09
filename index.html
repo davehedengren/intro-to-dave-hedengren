@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dave Hedengren — A Career Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0c0e13;
+  --bg-card:#15171e;
+  --text:#e8e6e1;
+  --text-dim:#8a8880;
+  --accent-byu:#002e5d;
+  --accent-missionary:#d4a843;
+  --accent-lecg:#6b8f71;
+  --accent-gmu:#006633;
+  --accent-census:#c41230;
+  --accent-jpmorgan:#0072ce;
+  --accent-apple:#a3aaae;
+  --accent-waymo:#4285f4;
+  --accent-microsoft:#7fba00;
+  --accent-shopify:#96bf48;
+  --grain:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{
+  font-family:'DM Sans',sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.6;
+  overflow-x:hidden;
+}
+body::after{
+  content:'';position:fixed;inset:0;
+  background:var(--grain);
+  pointer-events:none;z-index:9999;
+  opacity:.35;
+}
+
+/* Progress bar */
+#progress-track{
+  position:fixed;top:0;left:0;width:100%;height:3px;
+  z-index:1000;background:rgba(255,255,255,.06);
+}
+#progress-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,#d4a843,#4285f4,#96bf48);
+  transition:width .15s ease-out;
+}
+
+/* Floating chapter indicator */
+#chapter-indicator{
+  position:fixed;top:20px;right:24px;z-index:999;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--text-dim);
+  background:rgba(12,14,19,.85);
+  backdrop-filter:blur(12px);
+  padding:8px 16px;border-radius:20px;
+  border:1px solid rgba(255,255,255,.06);
+  opacity:0;transform:translateY(-10px);
+  transition:all .4s ease;
+}
+#chapter-indicator.visible{opacity:1;transform:translateY(0)}
+
+/* Skill badges */
+#skill-tracker{
+  position:fixed;left:20px;bottom:24px;z-index:998;
+  display:flex;flex-direction:column;gap:6px;
+  max-height:60vh;overflow-y:auto;
+  scrollbar-width:none;
+}
+#skill-tracker::-webkit-scrollbar{display:none}
+.skill-badge{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 12px;border-radius:14px;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.08);
+  color:var(--text-dim);
+  opacity:0;transform:translateX(-30px);
+  transition:all .5s cubic-bezier(.23,1,.32,1);
+  white-space:nowrap;
+}
+.skill-badge.unlocked{
+  opacity:1;transform:translateX(0);
+  border-color:rgba(255,255,255,.15);
+  color:var(--text);
+}
+.skill-badge .badge-dot{
+  display:inline-block;width:6px;height:6px;
+  border-radius:50%;margin-right:6px;
+  vertical-align:middle;
+}
+
+/* Hero */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;
+  text-align:center;padding:2rem;
+  position:relative;
+}
+.hero::before{
+  content:'';position:absolute;
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(212,168,67,.08) 0%,transparent 70%);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.hero-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--text-dim);margin-bottom:1.5rem;
+  opacity:0;animation:fadeUp .8s .2s forwards;
+}
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(3rem,8vw,7rem);font-weight:900;
+  line-height:1;margin-bottom:.5rem;
+  opacity:0;animation:fadeUp .8s .4s forwards;
+}
+.hero-tagline{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:clamp(1.1rem,2.5vw,1.5rem);
+  color:var(--text-dim);margin-bottom:2rem;
+  opacity:0;animation:fadeUp .8s .6s forwards;
+}
+.hero-specialties{
+  display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;
+  max-width:600px;
+  opacity:0;animation:fadeUp .8s .8s forwards;
+}
+.hero-specialties span{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;letter-spacing:.06em;
+  padding:5px 14px;border-radius:20px;
+  border:1px solid rgba(255,255,255,.1);
+  color:var(--text-dim);
+}
+.scroll-cue{
+  position:absolute;bottom:3rem;
+  opacity:0;animation:fadeUp .8s 1.2s forwards;
+}
+.scroll-cue span{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;letter-spacing:.15em;
+  text-transform:uppercase;color:var(--text-dim);
+}
+.scroll-arrow{
+  display:block;margin:.8rem auto 0;
+  width:20px;height:20px;
+  border-right:1.5px solid var(--text-dim);
+  border-bottom:1.5px solid var(--text-dim);
+  transform:rotate(45deg);
+  animation:bobDown 2s ease-in-out infinite;
+}
+
+/* Chapter headers */
+.chapter-break{
+  text-align:center;padding:8rem 2rem 4rem;
+  position:relative;
+}
+.chapter-break::before{
+  content:'';display:block;
+  width:40px;height:1px;
+  background:var(--text-dim);
+  margin:0 auto 2rem;
+}
+.chapter-number{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;
+  color:var(--text-dim);margin-bottom:.75rem;display:block;
+}
+.chapter-break h2{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(1.8rem,4vw,3rem);font-weight:700;
+  line-height:1.2;max-width:500px;margin:0 auto .75rem;
+}
+.chapter-desc{
+  font-size:.95rem;color:var(--text-dim);
+  max-width:420px;margin:0 auto;
+}
+
+/* Timeline */
+.timeline{
+  max-width:780px;margin:0 auto;padding:0 2rem 4rem;
+  position:relative;
+}
+.timeline::before{
+  content:'';position:absolute;
+  left:28px;top:0;bottom:0;width:1px;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.08) 5%,rgba(255,255,255,.08) 95%,transparent);
+}
+
+/* Cards */
+.tl-card{
+  position:relative;margin-bottom:3rem;
+  padding-left:68px;
+  opacity:0;transform:translateY(40px);
+  transition:all .7s cubic-bezier(.23,1,.32,1);
+}
+.tl-card.visible{opacity:1;transform:translateY(0)}
+
+.tl-dot{
+  position:absolute;left:20px;top:8px;
+  width:18px;height:18px;border-radius:50%;
+  border:2px solid var(--dot-color,var(--text-dim));
+  background:var(--bg);
+  z-index:2;
+  transition:all .4s ease;
+}
+.tl-card.visible .tl-dot{
+  background:var(--dot-color,var(--text-dim));
+  box-shadow:0 0 20px rgba(255,255,255,.08);
+}
+
+.tl-card-inner{
+  background:var(--bg-card);
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:12px;padding:1.8rem 2rem;
+  position:relative;overflow:hidden;
+  transition:border-color .3s ease;
+}
+.tl-card:hover .tl-card-inner{
+  border-color:rgba(255,255,255,.1);
+}
+.tl-card-inner::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:2px;
+  background:var(--stripe-color,rgba(255,255,255,.05));
+}
+
+.tl-emoji{
+  font-size:1.6rem;margin-bottom:.6rem;display:block;
+}
+.tl-date{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.65rem;letter-spacing:.1em;
+  color:var(--text-dim);margin-bottom:.4rem;
+  text-transform:uppercase;
+}
+.tl-company{
+  font-family:'Playfair Display',serif;
+  font-size:1.4rem;font-weight:700;
+  margin-bottom:.15rem;
+}
+.tl-role{
+  font-size:.85rem;color:var(--text-dim);
+  font-weight:500;margin-bottom:.3rem;
+}
+.tl-location{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;letter-spacing:.08em;
+  color:rgba(255,255,255,.25);margin-bottom:.8rem;
+}
+.tl-desc{
+  font-size:.9rem;line-height:1.65;
+  color:rgba(232,230,225,.75);
+}
+.tl-desc em{color:var(--text);font-style:normal;font-weight:600}
+
+/* Narrative bridges */
+.narrative-bridge{
+  max-width:500px;margin:1rem auto 3rem;
+  padding-left:68px;
+  position:relative;
+}
+.narrative-bridge p{
+  font-family:'Playfair Display',serif;
+  font-style:italic;font-size:1rem;
+  color:var(--text-dim);line-height:1.6;
+  opacity:0;transform:translateY(20px);
+  transition:all .7s cubic-bezier(.23,1,.32,1);
+}
+.narrative-bridge.visible p{opacity:1;transform:translateY(0)}
+
+/* Lessons section */
+.lessons{
+  max-width:900px;margin:0 auto;
+  padding:6rem 2rem 8rem;
+}
+.lessons-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:1.5rem;margin-top:3rem;
+}
+.lesson-card{
+  background:var(--bg-card);
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:12px;padding:2rem;
+  opacity:0;transform:translateY(30px);
+  transition:all .6s cubic-bezier(.23,1,.32,1);
+  position:relative;overflow:hidden;
+}
+.lesson-card.visible{opacity:1;transform:translateY(0)}
+.lesson-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--lesson-accent,rgba(255,255,255,.08));
+}
+.lesson-number{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;letter-spacing:.2em;
+  color:var(--text-dim);margin-bottom:.75rem;
+  text-transform:uppercase;
+}
+.lesson-card h3{
+  font-family:'Playfair Display',serif;
+  font-size:1.2rem;font-weight:700;
+  margin-bottom:.6rem;
+}
+.lesson-card p{
+  font-size:.85rem;color:var(--text-dim);line-height:1.6;
+}
+
+/* Advisory */
+.advisory-section{
+  max-width:780px;margin:0 auto;
+  padding:0 2rem 6rem;text-align:center;
+}
+.advisory-section h3{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--text-dim);margin-bottom:1.5rem;
+}
+.advisory-pills{
+  display:flex;flex-wrap:wrap;gap:.75rem;
+  justify-content:center;
+}
+.advisory-pill{
+  padding:.6rem 1.2rem;border-radius:24px;
+  border:1px solid rgba(255,255,255,.08);
+  font-size:.8rem;color:var(--text-dim);
+}
+.advisory-pill strong{color:var(--text);font-weight:600}
+
+/* Footer */
+footer{
+  text-align:center;padding:3rem 2rem 4rem;
+  border-top:1px solid rgba(255,255,255,.04);
+}
+footer p{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;letter-spacing:.15em;
+  color:rgba(255,255,255,.2);text-transform:uppercase;
+}
+
+/* Animations */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes bobDown{
+  0%,100%{transform:rotate(45deg) translateY(0)}
+  50%{transform:rotate(45deg) translateY(6px)}
+}
+
+/* Responsive */
+@media(max-width:640px){
+  .timeline::before{left:18px}
+  .tl-card{padding-left:48px}
+  .tl-dot{left:10px;width:16px;height:16px}
+  .narrative-bridge{padding-left:48px}
+  #skill-tracker{display:none}
+  .tl-card-inner{padding:1.4rem 1.2rem}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-track"><div id="progress-fill"></div></div>
+<div id="chapter-indicator"></div>
+
+<div id="skill-tracker"></div>
+
+<!-- HERO -->
+<section class="hero" data-chapter="Prologue">
+  <div class="hero-label">A Career Quest in Data, AI & Occasional Comedy</div>
+  <h1>Dave Hedengren</h1>
+  <p class="hero-tagline">"Using LLMs to make centaurs."</p>
+  <div class="hero-specialties">
+    <span>Applied AI Engineering</span>
+    <span>Metric Development</span>
+    <span>Econometrics</span>
+    <span>Data Analysis</span>
+    <span>Python</span>
+    <span>Comedy (Improv & Sketch)</span>
+  </div>
+  <div class="scroll-cue">
+    <span>Scroll to begin the journey</span>
+    <i class="scroll-arrow"></i>
+  </div>
+</section>
+
+<!-- ACT I: ORIGINS -->
+<section class="chapter-break observe" data-chapter="Act I &mdash; Origins">
+  <span class="chapter-number">Act I</span>
+  <h2>The Origin Story</h2>
+  <p class="chapter-desc">Every quest begins somewhere. Dave's started with economics, service, and a knack for making systems better.</p>
+</section>
+
+<div class="timeline">
+  <!-- BYU -->
+  <div class="tl-card observe" style="--dot-color:#002e5d;--stripe-color:#002e5d" data-skills="Economics,Critical Thinking">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#127891;</span>
+      <div class="tl-date">2000 &mdash; 2006</div>
+      <div class="tl-company">Brigham Young University</div>
+      <div class="tl-role">BS, Economics</div>
+      <div class="tl-location">Provo, Utah</div>
+      <p class="tl-desc">The foundation. Dave picks up the economist's superpower: <em>thinking about tradeoffs and incentives everywhere you look</em>. This lens will shape everything that follows.</p>
+    </div>
+  </div>
+
+  <!-- Missionary -->
+  <div class="tl-card observe" style="--dot-color:#d4a843;--stripe-color:#d4a843" data-skills="Leadership,Teaching,Systems Design">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#127758;</span>
+      <div class="tl-date">Aug 2001 &mdash; Aug 2003</div>
+      <div class="tl-company">Missionary Service</div>
+      <div class="tl-role">The Church of Jesus Christ of Latter-day Saints</div>
+      <div class="tl-desc">
+        <p>Taught English courses, constructed homes, and &mdash; in a preview of things to come &mdash; <em>doubled the reporting accuracy of mission records</em> by designing and implementing a new records system. The first hint that Dave sees broken systems and can't help but fix them.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="narrative-bridge observe">
+    <p>Armed with a degree and a talent for improving systems, Dave enters the working world at the intersection of economics and law...</p>
+  </div>
+
+  <!-- LECG -->
+  <div class="tl-card observe" style="--dot-color:#6b8f71;--stripe-color:#6b8f71" data-skills="SAS,Economic Analysis,Expert Testimony">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#9878;&#65039;</span>
+      <div class="tl-date">Apr 2007 &mdash; Jul 2009</div>
+      <div class="tl-company">LECG</div>
+      <div class="tl-role">Economic Research Analyst</div>
+      <div class="tl-desc">
+        <p>Performed economic analysis for <em>billion-dollar litigation</em>. Programmed SAS and helped write expert witness reports. High stakes, real consequences &mdash; where you learn that data isn't academic, it's ammunition.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ACT II: THE ACADEMIC FORGE -->
+<section class="chapter-break observe" data-chapter="Act II &mdash; The Academic Forge">
+  <span class="chapter-number">Act II</span>
+  <h2>The Academic Forge</h2>
+  <p class="chapter-desc">Dave goes back to school &mdash; not once, but twice &mdash; while simultaneously teaching and working at the Census Bureau. Multitasking at PhD level.</p>
+</section>
+
+<div class="timeline">
+  <!-- GMU -->
+  <div class="tl-card observe" style="--dot-color:#006633;--stripe-color:#006633" data-skills="Econometrics,Research Methods,Stata">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#128218;</span>
+      <div class="tl-date">2009 &mdash; 2013</div>
+      <div class="tl-company">George Mason University</div>
+      <div class="tl-role">MA & PhD, Economics</div>
+      <div class="tl-location">Fairfax, Virginia</div>
+      <p class="tl-desc">Deep dives into econometrics and research methodology. Published work on adverse selection in life insurance markets. The PhD isn't just a credential &mdash; it's a <em>way of thinking rigorously about messy problems</em>.</p>
+    </div>
+  </div>
+
+  <!-- GMU Instructor -->
+  <div class="tl-card observe" style="--dot-color:#006633;--stripe-color:#006633" data-skills="Curriculum Design,Public Speaking">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#128105;&zwj;&#127979;</span>
+      <div class="tl-date">Aug 2010 &mdash; May 2011</div>
+      <div class="tl-company">George Mason University</div>
+      <div class="tl-role">Instructor &mdash; Intermediate Microeconomics</div>
+      <div class="tl-location">Fairfax, Virginia</div>
+      <p class="tl-desc">Designed curriculum and taught Intermediate Microeconomics. Teaching is the ultimate test of understanding &mdash; <em>if you can explain marginal utility to undergrads, you can explain anything</em>.</p>
+    </div>
+  </div>
+
+  <!-- Census Bureau -->
+  <div class="tl-card observe" style="--dot-color:#c41230;--stripe-color:#c41230" data-skills="Statistical Programming,Survey Design,Research Publication">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#128202;</span>
+      <div class="tl-date">Jun 2010 &mdash; Jun 2013</div>
+      <div class="tl-company">US Census Bureau</div>
+      <div class="tl-role">Intern &#8594; Statistician</div>
+      <div class="tl-location">Suitland, Maryland</div>
+      <p class="tl-desc">Statistical programming in SAS and Stata. Conducted original research for publication including "Can Americans Afford to Retire?" Working with <em>data that represents an entire nation</em> teaches you what scale really means.</p>
+    </div>
+  </div>
+
+  <div class="narrative-bridge observe">
+    <p>With a PhD, teaching chops, and government-scale data experience, Dave makes a pivotal turn &mdash; from academia into industry. The age of data science is dawning, and he's perfectly positioned...</p>
+  </div>
+</div>
+
+<!-- ACT III: BIG LEAGUES -->
+<section class="chapter-break observe" data-chapter="Act III &mdash; The Big Leagues">
+  <span class="chapter-number">Act III</span>
+  <h2>Entering the Big Leagues</h2>
+  <p class="chapter-desc">Wall Street, Cupertino, and Mountain View. Dave discovers that data science is economics with better computers and worse jargon.</p>
+</section>
+
+<div class="timeline">
+  <!-- JPMorgan -->
+  <div class="tl-card observe" style="--dot-color:#0072ce;--stripe-color:#0072ce" data-skills="Machine Learning,Neural Networks,Gradient Boosting,Team Management">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#127974;</span>
+      <div class="tl-date">May 2013 &mdash; Mar 2016</div>
+      <div class="tl-company">JPMorgan Chase & Co.</div>
+      <div class="tl-role">Data Scientist &#8594; Managing Data Scientist, VP</div>
+      <div class="tl-location">Columbus, Ohio</div>
+      <p class="tl-desc">Built targeting models using <em>neural networks and gradient boosting for $200M+ marketing campaigns</em>. Later managed a team finding new ways to make getting a mortgage more pleasant. (His words. The bar was apparently low.)</p>
+    </div>
+  </div>
+
+  <div class="narrative-bridge observe">
+    <p>From making mortgages tolerable to making maps incredible &mdash; Dave heads west to Cupertino...</p>
+  </div>
+
+  <!-- Apple -->
+  <div class="tl-card observe" style="--dot-color:#a3aaae;--stripe-color:#a3aaae" data-skills="GIS,Navigation,Team Scaling">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#127823;</span>
+      <div class="tl-date">Mar 2016 &mdash; Dec 2019</div>
+      <div class="tl-company">Apple</div>
+      <div class="tl-role">Data Science Manager</div>
+      <div class="tl-desc">
+        <p>Managed a team of 12 brilliant statisticians and GIS experts to find better ways to get from A to B <em>"in both literal and figurative senses. Though mostly literal."</em></p>
+        <p style="margin-top:.5rem;font-size:.8rem;color:var(--text-dim)">(That's classic Dave humor right there.)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Waymo -->
+  <div class="tl-card observe" style="--dot-color:#4285f4;--stripe-color:#4285f4" data-skills="Autonomous Vehicles,Simulation Metrics,Rapid Team Growth">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#128663;</span>
+      <div class="tl-date">Dec 2019 &mdash; Apr 2021</div>
+      <div class="tl-company">Waymo</div>
+      <div class="tl-role">Head of Product Data Science</div>
+      <div class="tl-location">Mountain View, California</div>
+      <p class="tl-desc"><em>Grew the team from 8 to 22.</em> Built metrics to measure the performance of the Waymo Driver both in simulation and the real world. When your data science has to keep actual humans safe on actual roads, the stakes are as high as they get.</p>
+    </div>
+  </div>
+
+  <div class="narrative-bridge observe">
+    <p>From self-driving cars to the world's biggest search engine &mdash; and the dawn of the AI revolution...</p>
+  </div>
+</div>
+
+<!-- ACT IV: THE AI ERA -->
+<section class="chapter-break observe" data-chapter="Act IV &mdash; The AI Era">
+  <span class="chapter-number">Act IV</span>
+  <h2>The AI Era</h2>
+  <p class="chapter-desc">LLMs change everything. Dave doesn't just witness the transformation &mdash; he helps build it.</p>
+</section>
+
+<div class="timeline">
+  <!-- Microsoft -->
+  <div class="tl-card observe" style="--dot-color:#7fba00;--stripe-color:#7fba00" data-skills="LLM Applications,Metrics at Scale,100+ Person Org Leadership,Generative AI">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#128421;&#65039;</span>
+      <div class="tl-date">Apr 2021 &mdash; Nov 2024</div>
+      <div class="tl-company">Microsoft</div>
+      <div class="tl-role">Partner &#8594; Senior Partner, Data Science Manager</div>
+      <div class="tl-location">Core Search and AI &middot; Provo, Utah</div>
+      <p class="tl-desc">Led a metrics organization of <em>100+ data scientists, data engineers, PMs, and researchers</em>. Pioneered methods to use LLMs to create meaningful user experience metrics for Search and Generative AI. The tools saved <em>tens of millions of dollars annually</em> and created a <em>300-fold increase in quantity</em> &mdash; while being more accurate than any previous system.</p>
+    </div>
+  </div>
+
+  <div class="narrative-bridge observe">
+    <p>With LLMs proven as a force multiplier at Microsoft scale, Dave takes on a new challenge &mdash; bringing that same magic to empower the merchants and makers of the internet...</p>
+  </div>
+
+  <!-- Shopify -->
+  <div class="tl-card observe" style="--dot-color:#96bf48;--stripe-color:#96bf48" data-skills="Internal AI Tooling,Coaching Systems,IC Empowerment">
+    <div class="tl-dot"></div>
+    <div class="tl-card-inner">
+      <span class="tl-emoji">&#128722;</span>
+      <div class="tl-date">Nov 2024 &mdash; Present</div>
+      <div class="tl-company">Shopify</div>
+      <div class="tl-role">Director of Data Science</div>
+      <div class="tl-location">Provo, Utah</div>
+      <p class="tl-desc">Building internal LLM tools that <em>automate tasks, help managers become better coaches, and empower ICs to grow faster</em>. The centaur thesis in action &mdash; humans amplified by AI, not replaced by it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADVISORY -->
+<section class="advisory-section observe">
+  <h3>Currently Also Advising</h3>
+  <div class="advisory-pills">
+    <div class="advisory-pill"><strong>Utah Valley University</strong> &mdash; Applied AI Institute External Advisory Board</div>
+    <div class="advisory-pill"><strong>Sandbox</strong> &mdash; Advisor</div>
+  </div>
+</section>
+
+<!-- LESSONS -->
+<section class="chapter-break observe" data-chapter="Epilogue &mdash; Lessons">
+  <span class="chapter-number">Epilogue</span>
+  <h2>Patterns & Lessons</h2>
+  <p class="chapter-desc">What can we learn from this 20+ year journey?</p>
+</section>
+
+<section class="lessons">
+  <div class="lessons-grid">
+    <div class="lesson-card observe" style="--lesson-accent:#d4a843">
+      <div class="lesson-number">Pattern 01</div>
+      <h3>From IC to Leader</h3>
+      <p>Dave started as an individual analyst writing SAS code and building models by hand. Today he leads organizations of 100+ people. The transition wasn't overnight &mdash; it was built role by role, each one adding a few more people to the team. <strong>Leadership is a skill you develop, not a title you receive.</strong></p>
+    </div>
+    <div class="lesson-card observe" style="--lesson-accent:#4285f4">
+      <div class="lesson-number">Pattern 02</div>
+      <h3>Economics &#8594; Data Science Pipeline</h3>
+      <p>A PhD in Economics might seem like an unusual path to directing data science at Shopify. But econometrics IS data science &mdash; causal inference, statistical modeling, and thinking rigorously about messy real-world data. <strong>Your "unusual" background might be your biggest advantage.</strong></p>
+    </div>
+    <div class="lesson-card observe" style="--lesson-accent:#96bf48">
+      <div class="lesson-number">Pattern 03</div>
+      <h3>Riding the AI Wave</h3>
+      <p>From SAS to Stata to Python to LLMs &mdash; Dave's tools changed constantly, but his core skill stayed the same: using data to make better decisions. At Microsoft, he didn't just use AI, he pioneered new methods with it. <strong>Adapt your tools, keep your fundamentals.</strong></p>
+    </div>
+    <div class="lesson-card observe" style="--lesson-accent:#c41230">
+      <div class="lesson-number">Pattern 04</div>
+      <h3>Metrics Are the Superpower</h3>
+      <p>At nearly every stop &mdash; Census, JPMorgan, Waymo, Microsoft &mdash; Dave's impact came from building better ways to measure things. If you can define what "good" looks like and measure it, you can improve anything. <strong>The person who defines the metric shapes the outcome.</strong></p>
+    </div>
+    <div class="lesson-card observe" style="--lesson-accent:#0072ce">
+      <div class="lesson-number">Pattern 05</div>
+      <h3>Don't Forget to Be Human</h3>
+      <p>Comedy (improv and sketch) is listed right alongside Python and Econometrics in Dave's specialties. Teaching, missionary service, making mortgages "more pleasant" &mdash; the throughline is a person who actually likes people. <strong>Technical skills get you hired. Human skills make you effective.</strong></p>
+    </div>
+    <div class="lesson-card observe" style="--lesson-accent:#006633">
+      <div class="lesson-number">Pattern 06</div>
+      <h3>The Centaur Philosophy</h3>
+      <p>"Using LLMs to make centaurs." In chess, a centaur is a human+AI team that beats both pure humans and pure AI. Dave's career arc leads to this thesis: <strong>the future isn't AI replacing humans &mdash; it's humans and AI together, each making the other better.</strong></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Dave Hedengren &middot; Career Journey &middot; Provo, Utah</p>
+</footer>
+
+<script>
+// Progress bar
+const progressFill = document.getElementById('progress-fill');
+const chapterIndicator = document.getElementById('chapter-indicator');
+
+function updateProgress() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = Math.min((scrollTop / docHeight) * 100, 100);
+  progressFill.style.width = progress + '%';
+}
+
+// Intersection Observer for scroll animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+
+      // Update chapter indicator
+      const chapter = entry.target.dataset.chapter || entry.target.closest('[data-chapter]')?.dataset.chapter;
+      if (chapter) {
+        chapterIndicator.textContent = chapter;
+        chapterIndicator.classList.add('visible');
+      }
+
+      // Unlock skill badges
+      const skills = entry.target.dataset.skills;
+      if (skills) {
+        skills.split(',').forEach((skill, i) => {
+          setTimeout(() => unlockSkill(skill.trim()), i * 200);
+        });
+      }
+    }
+  });
+}, {
+  threshold: 0.15,
+  rootMargin: '0px 0px -60px 0px'
+});
+
+document.querySelectorAll('.observe, .tl-card, .narrative-bridge, .lesson-card').forEach(el => {
+  observer.observe(el);
+});
+
+// Skill badge system
+const skillTracker = document.getElementById('skill-tracker');
+const unlockedSkills = new Set();
+
+const skillColors = {
+  'Economics': '#002e5d',
+  'Critical Thinking': '#002e5d',
+  'Leadership': '#d4a843',
+  'Teaching': '#d4a843',
+  'Systems Design': '#d4a843',
+  'SAS': '#6b8f71',
+  'Economic Analysis': '#6b8f71',
+  'Expert Testimony': '#6b8f71',
+  'Econometrics': '#006633',
+  'Research Methods': '#006633',
+  'Stata': '#006633',
+  'Curriculum Design': '#006633',
+  'Public Speaking': '#006633',
+  'Statistical Programming': '#c41230',
+  'Survey Design': '#c41230',
+  'Research Publication': '#c41230',
+  'Machine Learning': '#0072ce',
+  'Neural Networks': '#0072ce',
+  'Gradient Boosting': '#0072ce',
+  'Team Management': '#0072ce',
+  'GIS': '#a3aaae',
+  'Navigation': '#a3aaae',
+  'Team Scaling': '#a3aaae',
+  'Autonomous Vehicles': '#4285f4',
+  'Simulation Metrics': '#4285f4',
+  'Rapid Team Growth': '#4285f4',
+  'LLM Applications': '#7fba00',
+  'Metrics at Scale': '#7fba00',
+  '100+ Person Org Leadership': '#7fba00',
+  'Generative AI': '#7fba00',
+  'Internal AI Tooling': '#96bf48',
+  'Coaching Systems': '#96bf48',
+  'IC Empowerment': '#96bf48',
+};
+
+function unlockSkill(skill) {
+  if (unlockedSkills.has(skill)) return;
+  unlockedSkills.add(skill);
+
+  const badge = document.createElement('div');
+  badge.className = 'skill-badge';
+  const color = skillColors[skill] || '#888';
+  badge.innerHTML = `<span class="badge-dot" style="background:${color}"></span>${skill}`;
+  skillTracker.appendChild(badge);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      badge.classList.add('unlocked');
+    });
+  });
+
+  // Keep only last 12 visible
+  const badges = skillTracker.querySelectorAll('.skill-badge');
+  if (badges.length > 12) {
+    badges[0].style.opacity = '0';
+    badges[0].style.transform = 'translateX(-30px)';
+    setTimeout(() => badges[0].remove(), 500);
+  }
+}
+
+// Scroll listener
+window.addEventListener('scroll', updateProgress, { passive: true });
+
+// Hide chapter indicator when at top
+window.addEventListener('scroll', () => {
+  if (window.scrollY < 200) {
+    chapterIndicator.classList.remove('visible');
+  }
+}, { passive: true });
+</script>
+</body>
+</html>
